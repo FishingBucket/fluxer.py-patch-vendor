@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime
-from enum import IntEnum
+from enum import IntEnum, IntFlag
 from typing import TYPE_CHECKING, Any
 
 from ..utils import snowflake_to_datetime
@@ -14,10 +14,23 @@ if TYPE_CHECKING:
     from .message import Message
 
 
-class MentionFlags(IntEnum):
-    NO_PREFERENCE = 0
-    PREFER_MENTION = 1
-    PREFER_NO_MENTION = 2
+class MentionFlags(IntFlag):
+    PREFER_MENTION = 1 << 0
+    PREFER_NO_MENTION = 1 << 1
+    NO_WARNING = 1 << 2
+
+    @property
+    def no_preference(self) -> bool:
+        return self.value == 0
+
+    @property
+    def prefer_mention(self) -> bool:
+        return MentionFlags.PREFER_MENTION in self
+
+    @property
+    def prefer_no_mention(self) -> bool:
+        return MentionFlags.PREFER_NO_MENTION in self
+
 
 
 @dataclass(slots=True)
@@ -46,7 +59,7 @@ class User:
     avatar_color: str | None = None
     bot: bool = False
     flags: int = 0
-    mention_flags: MentionFlags = MentionFlags.NO_PREFERENCE
+    mention_flags: MentionFlags = MentionFlags(0)
 
     # Additional profile fields (may not be available for all users)
     bio: str | None = None  # User bio/about me
