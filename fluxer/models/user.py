@@ -19,15 +19,12 @@ class MentionFlags(IntFlag):
     PREFER_NO_MENTION = 1 << 1
     NO_WARNING = 1 << 2
 
-    @property
     def no_preference(self) -> bool:
         return self.value == 0
 
-    @property
     def prefer_mention(self) -> bool:
         return MentionFlags.PREFER_MENTION in self
 
-    @property
     def prefer_no_mention(self) -> bool:
         return MentionFlags.PREFER_NO_MENTION in self
 
